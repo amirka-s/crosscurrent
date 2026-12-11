@@ -61,9 +61,9 @@ test('both players share a completed match and can vote concurrently for a remat
   const first = room.game.turn;
   const second = 1 - first;
   const move = (cell, shape, seat, revision = room.revision) => request(`${path}/move`, post({ cell, shape, revision }, tokens[seat]));
-  assert.equal((await move(29, 'slant', second)).status, 409);
-  assert.equal((await move(29, 'slant', first, host.revision)).status, 409);
-  const moves = [[29, 'slant'], [15, 'slant'], [25, 'slant'], [20, 'cross'], [8, 'cross'], [10, 'slant'], [3, 'cross'], [5, 'slant']];
+  assert.equal((await move(17, 'cross', second)).status, 409);
+  assert.equal((await move(17, 'cross', first, host.revision)).status, 409);
+  const moves = [[17, 'cross'], [12, 'cross'], [11, 'cross'], [16, 'cross'], [21, 'cross'], [20, 'slant'], [4, 'slant'], [8, 'slant']];
   for (const [i, [cell, shape]] of moves.entries()) {
     const played = await move(cell, shape, (first + i) % 2);
     assert.equal(played.status, 200);
@@ -93,15 +93,15 @@ test('the room rejects a seventh piece of one shape and accepts the other shape'
   assert.equal(joined.status, 200);
   let room = joined.data;
   const move = (cell, shape) => request(`${path}/move`, post({ cell, shape, revision: room.revision }, tokens[room.game.turn]));
-  const moves = [[2, 'cross'], [0, 'slant'], [7, 'cross'], [9, 'cross'], [8, 'cross'], [10, 'slant'],
-    [3, 'cross'], [5, 'slant'], [15, 'cross'], [14, 'cross'], [20, 'cross'], [26, 'slant']];
+  const moves = [[22, 'cross'], [24, 'cross'], [9, 'cross'], [5, 'slant'], [23, 'cross'], [18, 'slant'],
+    [0, 'cross'], [20, 'slant'], [12, 'cross'], [7, 'cross'], [8, 'cross'], [3, 'slant']];
   for (const [cell, shape] of moves) {
     const played = await move(cell, shape);
     assert.equal(played.status, 200);
     room = played.data;
   }
-  assert.equal((await move(21, 'cross')).status, 409);
-  const switched = await move(21, 'slant');
+  assert.equal((await move(11, 'cross')).status, 409);
+  const switched = await move(11, 'slant');
   assert.equal(switched.status, 200);
-  assert.deepEqual(switched.data.game.cells[21], { player: room.game.turn, shape: 'slant' });
+  assert.deepEqual(switched.data.game.cells[11], { player: room.game.turn, shape: 'slant' });
 });

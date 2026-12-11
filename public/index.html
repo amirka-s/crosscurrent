@@ -19,9 +19,9 @@
         <h2>How to play</h2>
         <p>Each player starts with six Cross and six Slant pieces. Take turns placing one piece on an empty tile. Your piece sets the next player's choices.</p>
         <ul>
-          <li><strong>Cross (+)</strong> allows a move up to two tiles along the same row or column.</li>
-          <li><strong>Slant (×)</strong> allows a move up to two tiles along either diagonal.</li>
-          <li>If all those tiles are occupied or off the board, any empty tile is open. Pieces in between don't block placement.</li>
+          <li><strong>Cross (+)</strong> allows any empty tile in the same row or column.</li>
+          <li><strong>Slant (×)</strong> allows any empty tile along either diagonal.</li>
+          <li>You can skip over occupied tiles. If there are no empty tiles in the required directions, play anywhere empty.</li>
         </ul>
         <p>Win with four connected pieces in a straight line, or by holding four tiles of the same color anywhere on the board.</p>
       </div>
@@ -35,11 +35,17 @@
         <div><h1 id="turn-title">Ready to play</h1><p id="turn-description">Pick any empty tile to start.</p></div>
         <span id="mode" class="mode">Local play</span>
       </div>
-      <div id="board" class="board" aria-label="Six-by-six board"></div>
+      <div id="board" class="board" aria-label="Five-by-five board"></div>
       <div class="legend" aria-label="Terrain legend">
         <span><i class="terrain terrain-0" aria-hidden="true">·</i>Sand</span>
         <span><i class="terrain terrain-1" aria-hidden="true">∶</i>Reef</span>
         <span><i class="terrain terrain-2" aria-hidden="true">≈</i>Deep</span>
+        <span><i class="terrain terrain-3" aria-hidden="true">◇</i>Coral</span>
+        <span><i class="terrain terrain-4" aria-hidden="true">✦</i>Dusk</span>
+      </div>
+      <div id="result-actions" class="actions result-actions" role="group" aria-label="Play again" hidden>
+        <button id="rematch" class="primary">Rematch</button>
+        <button id="new-game" class="secondary">New game</button>
       </div>
     </section>
 
@@ -60,10 +66,10 @@
         <h2 id="score-title">Terrain held</h2>
         <p>Hold four of one color to win.</p>
         <table>
-          <thead><tr><td></td><th scope="col">Sand</th><th scope="col">Reef</th><th scope="col">Deep</th></tr></thead>
+          <thead><tr><td></td><th scope="col">Sand</th><th scope="col">Reef</th><th scope="col">Deep</th><th scope="col">Coral</th><th scope="col">Dusk</th></tr></thead>
           <tbody>
-            <tr id="score-0"><th scope="row"><i class="ember" aria-hidden="true"></i>Ember</th><td>0</td><td>0</td><td>0</td></tr>
-            <tr id="score-1"><th scope="row"><i class="drift" aria-hidden="true"></i>Drift</th><td>0</td><td>0</td><td>0</td></tr>
+            <tr id="score-0"><th scope="row"><i class="ember" aria-hidden="true"></i>Ember</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr id="score-1"><th scope="row"><i class="drift" aria-hidden="true"></i>Drift</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
           </tbody>
         </table>
         <table>
@@ -81,7 +87,6 @@
         <button id="restart" class="secondary">New local game</button>
         <button id="join" class="primary" hidden>Join match</button>
         <button id="invite" class="primary" hidden>Copy invite link</button>
-        <button id="rematch" class="primary" hidden>Rematch</button>
         <button id="leave" class="secondary" hidden>Local play</button>
       </section>
       <div id="invite-field" class="invite-field" hidden>

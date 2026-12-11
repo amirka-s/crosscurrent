@@ -99,7 +99,7 @@ h1, h2, p { margin: 0; }
 }
 .board {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(4px, 1.12vw, 8px);
   padding: clamp(7px, 1.5vw, 13px);
   border-radius: 0 0 14px 14px;
@@ -108,6 +108,8 @@ h1, h2, p { margin: 0; }
 .terrain-0 { --ground: #e5d4a9; --symbol: #685023; }
 .terrain-1 { --ground: #afc6a6; --symbol: #33553b; }
 .terrain-2 { --ground: #92b8bf; --symbol: #2b5460; }
+.terrain-3 { --ground: #e5aaa9; --symbol: #793535; }
+.terrain-4 { --ground: #c2b0d8; --symbol: #4e3868; }
 .terrain { background: var(--ground); color: var(--symbol); }
 .tile {
   position: relative;
@@ -146,7 +148,7 @@ h1, h2, p { margin: 0; }
 }
 .stone.player-0, .ember { background: var(--ember); }
 .stone.player-1, .drift { background: var(--drift); }
-.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 14px 0 0; font-size: .875rem; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; padding: 14px 0 0; font-size: .875rem; }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .legend i { display: grid; place-items: center; width: 21px; aspect-ratio: 1; border-radius: 4px; font-weight: 800; font-style: normal; }
 
@@ -179,6 +181,7 @@ h1, h2, p { margin: 0; }
 .score-card i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .score-card .held { color: #334717; background: #e9efc3; border-radius: 5px; font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.result-actions { justify-content: center; margin-top: 14px; }
 .secondary, .primary {
   display: inline-flex;
   justify-content: center;

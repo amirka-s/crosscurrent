@@ -7,8 +7,8 @@ import { currentLink, guestToken, inviteUrl, requestRoom, roomLink, savedToken, 
 const shapeSymbol = { cross: '+', slant: '×' };
 const description = {
   opening: 'Pick any empty tile to start.',
-  cross: 'Play within two tiles in the same row or column.',
-  slant: 'Play within two tiles on either diagonal.',
+  cross: 'Play anywhere in the same row or column.',
+  slant: 'Play anywhere on either diagonal.',
   open: 'Any empty tile is open now.',
 };
 const resultDescription = {
@@ -25,7 +25,9 @@ const mode = byId('mode');
 const message = byId('message');
 const inviteField = byId('invite-field');
 const inviteInput = byId('invite-url');
+const resultActions = byId('result-actions');
 const buttons = Object.fromEntries(['online', 'restart', 'join', 'invite', 'rematch', 'leave'].map(id => [id, byId(id)]));
+const newGameButton = byId('new-game');
 const pieceButtons = [...document.querySelectorAll('[data-shape]')];
 const scoreRows = [byId('score-0'), byId('score-1')];
 const supplyRows = [byId('supply-0'), byId('supply-1')];
@@ -109,7 +111,7 @@ function render() {
   tiles.forEach(({ button, stone }, cell) => {
     const piece = game.cells[cell];
     const open = legal.includes(cell);
-    const coordinate = `${'ABCDEF'[cell % SIZE]}${Math.floor(cell / SIZE) + 1}`;
+    const coordinate = `${'ABCDE'[cell % SIZE]}${Math.floor(cell / SIZE) + 1}`;
     const occupant = piece ? `${PLAYERS[piece.player]} ${piece.shape}` : open ? 'open' : 'unavailable';
     button.setAttribute('aria-label', `${coordinate}, ${TERRAINS[BOARD[cell]]}, ${occupant}`);
     button.setAttribute('aria-disabled', String(!open));
@@ -137,16 +139,18 @@ function render() {
     });
   });
 
-  buttons.online.hidden = buttons.restart.hidden = Boolean(session);
+  buttons.online.hidden = Boolean(session);
+  buttons.restart.hidden = Boolean(session || result);
   buttons.leave.hidden = !session;
   buttons.leave.disabled = Boolean(session?.busy);
   buttons.join.hidden = !session?.invite || Boolean(room || session.closed);
   buttons.join.disabled = Boolean(session?.busy);
   buttons.invite.hidden = !room?.invite || Boolean(session?.closed);
   inviteField.hidden = buttons.invite.hidden || !session?.showInvite;
-  buttons.rematch.hidden = !room?.ready || !result || Boolean(session?.closed);
+  resultActions.hidden = !result || Boolean(session?.closed);
   const voted = room?.rematch[room.seat];
-  buttons.rematch.disabled = Boolean(voted || session?.busy || session?.reconnecting);
+  newGameButton.disabled = Boolean(session?.busy || session?.reconnecting);
+  buttons.rematch.disabled = Boolean(voted || newGameButton.disabled);
   buttons.rematch.textContent = voted ? 'Waiting for rematch' : 'Rematch';
   const notice = session ? session.notice : localMessage;
   if (message.textContent !== (notice ?? '')) message.textContent = notice ?? '';
@@ -200,7 +204,7 @@ function poll(current) {
   }, 1100);
 }
 
-async function act(current, action, body) {
+async function act(current, action, body, previous = null) {
   current.busy = true;
   current.notice = '';
   render();
@@ -215,16 +219,37 @@ async function act(current, action, body) {
   } catch (error) {
     if (session !== current) return;
     if (!current.id) {
-      session = null;
-      localMessage = 'Room creation failed. Try again.';
+      session = previous;
+      const notice = error.status ? error.message : 'Room creation failed. Try again.';
+      if (session) {
+        session.notice = notice;
+        poll(session);
+      } else {
+        localMessage = notice;
+      }
     } else {
       failRoom(current, error, !action);
       if (!action) poll(current);
     }
   } finally {
     current.busy = false;
-    if (!session || session === current) render();
+    if (session === current || session === previous) render();
   }
+}
+
+function openRoom() {
+  const previous = session;
+  clearTimeout(previous?.timer);
+  session = {};
+  void act(session, undefined, {}, previous);
+}
+
+function resetLocal(first) {
+  localGame = newGame(first);
+  localFirst = localGame.turn;
+  localMessage = '';
+  shape = 'cross';
+  render();
 }
 
 function loadLink() {
@@ -245,18 +270,11 @@ pieceButtons.forEach(button => button.addEventListener('click', () => {
 }));
 
 buttons.restart.addEventListener('click', () => {
-  if (localGame.last !== null && !localGame.result && !window.confirm('Start over with an empty board?')) return;
-  localFirst = 1 - localFirst;
-  localGame = newGame(localFirst);
-  localMessage = '';
-  shape = 'cross';
-  render();
+  if (localGame.last !== null && !window.confirm('Start over with an empty board?')) return;
+  resetLocal();
 });
 
-buttons.online.addEventListener('click', () => {
-  session = {};
-  void act(session, undefined, {});
-});
+buttons.online.addEventListener('click', openRoom);
 
 buttons.join.addEventListener('click', () => {
   if (!session.token) session.token = guestToken();
@@ -282,7 +300,14 @@ buttons.invite.addEventListener('click', async () => {
   if (session === current) render();
 });
 
-buttons.rematch.addEventListener('click', () => void act(session, 'rematch', { round: session.room.round }));
+buttons.rematch.addEventListener('click', () => {
+  if (session) void act(session, 'rematch', { round: session.room.round });
+  else resetLocal(1 - localFirst);
+});
+newGameButton.addEventListener('click', () => {
+  if (session) openRoom();
+  else resetLocal();
+});
 buttons.leave.addEventListener('click', () => {
   roomLink('');
   localMessage = '';

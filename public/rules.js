@@ -1,19 +1,18 @@
-export const SIZE = 6;
-export const TERRAINS = ['sand', 'reef', 'deep'];
+export const SIZE = 5;
+export const TERRAINS = ['sand', 'reef', 'deep', 'coral', 'dusk'];
 export const TERRAIN_GOAL = 4;
-export const TERRAIN_SYMBOLS = ['·', '∶', '≈'];
+export const TERRAIN_SYMBOLS = ['·', '∶', '≈', '◇', '✦'];
 export const PIECES = ['cross', 'slant'];
 export const PIECES_PER_SHAPE = 6;
 export const PLAYERS = ['Ember', 'Drift'];
 
-// Both halves share the same mix under a half-turn.
+// Each terrain appears once in every row and column.
 export const BOARD = [
-  0, 1, 2, 0, 2, 1,
-  2, 0, 1, 2, 1, 0,
-  1, 2, 0, 1, 0, 2,
-  2, 0, 1, 0, 2, 1,
-  0, 1, 2, 1, 0, 2,
-  1, 2, 0, 2, 1, 0,
+  1, 4, 3, 2, 0,
+  0, 3, 2, 1, 4,
+  2, 0, 4, 3, 1,
+  4, 2, 1, 0, 3,
+  3, 1, 0, 4, 2,
 ];
 
 export function newGame(first = Math.random() < 0.5 ? 0 : 1) {
@@ -29,7 +28,7 @@ export function piecesLeft(game, player) {
 }
 
 export function territory(game, player) {
-  const counts = [0, 0, 0];
+  const counts = TERRAINS.map(() => 0);
   game.cells.forEach((piece, cell) => {
     if (piece?.player === player) counts[BOARD[cell]]++;
   });
@@ -42,13 +41,12 @@ export function placements(game) {
   if (game.last === null) return { cells: empty, rule: 'opening' };
 
   const shape = game.cells[game.last].shape;
-  const inRange = empty.filter(cell => {
+  const aligned = empty.filter(cell => {
     const rows = Math.abs(Math.floor(cell / SIZE) - Math.floor(game.last / SIZE));
     const columns = Math.abs(cell % SIZE - game.last % SIZE);
-    return Math.max(rows, columns) <= 2 &&
-      (shape === 'cross' ? rows === 0 || columns === 0 : rows === columns);
+    return shape === 'cross' ? rows === 0 || columns === 0 : rows === columns;
   });
-  return inRange.length ? { cells: inRange, rule: shape } : { cells: empty, rule: 'open' };
+  return aligned.length ? { cells: aligned, rule: shape } : { cells: empty, rule: 'open' };
 }
 
 function winningLine(cells, last, player) {
