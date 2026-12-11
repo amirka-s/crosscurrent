@@ -6,7 +6,11 @@ A two-player board game inspired by Quatrix, with a 5×5 board and five tile col
 
 With Node.js 22 or newer, run `npm start` and open [the local game](http://127.0.0.1:4318/). Two people can take turns in the same browser. `npm test` checks the rules and room API. The game has no package dependencies.
 
-## Play with a friend
+## Host on Render
+
+The [Render Blueprint](render.yaml) creates a Free web service and runs the tests before deployment. [Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Famirka-s%2Fcrosscurrent) and share the service's HTTPS URL. The first visit after an idle period can take about a minute. Deploy new releases from the Render dashboard.
+
+## Host from your laptop
 
 Keep `npm start` running. To use a Cloudflare Quick Tunnel, run `cloudflared tunnel --url http://127.0.0.1:4318` in a second terminal. Open the HTTPS URL Cloudflare prints, click **Play online**, and send your friend the link from **Copy invite link**. They can open it in their phone browser and tap **Join match**.
 

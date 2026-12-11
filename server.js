@@ -40,6 +40,7 @@ export async function createApp() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 4318);
+  const host = process.env.BIND_HOST ?? '127.0.0.1';
   const server = await createApp();
-  server.listen(port, '127.0.0.1', () => console.log(`Crosscurrent listening on http://127.0.0.1:${port}`));
+  server.listen(port, host, () => console.log(`Crosscurrent listening on ${host}:${port}`));
 }

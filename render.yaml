@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: crosscurrent
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: BIND_HOST
+        value: "0.0.0.0"
+      - key: NODE_VERSION
+        value: "24.x"
