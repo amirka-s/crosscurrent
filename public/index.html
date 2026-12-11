@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f2e9">
+  <meta name="description" content="A two-player board game of lines and territory.">
+  <title>Crosscurrent</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span aria-hidden="true" class="brand-mark">✳</span> Crosscurrent</div>
+    <details class="help">
+      <summary>How to play</summary>
+      <div class="help-card">
+        <h2>How to play</h2>
+        <p>Take turns placing one piece on an empty tile. Your piece sets the next player's choices.</p>
+        <ul>
+          <li><strong>Cross (+)</strong> allows a move up to two tiles along the same row or column.</li>
+          <li><strong>Slant (×)</strong> allows a move up to two tiles along either diagonal.</li>
+          <li>If all those tiles are occupied or off the board, any empty tile is open. Pieces in between don't block placement.</li>
+        </ul>
+        <p>Win with four connected pieces in a straight line, or by holding two tiles of each terrain.</p>
+      </div>
+    </details>
+  </header>
+
+  <main class="layout">
+    <section class="board-section" aria-label="Game board">
+      <div class="turn-banner" aria-live="polite" aria-atomic="true">
+        <span id="turn-marker" class="turn-marker" aria-hidden="true"></span>
+        <div><h1 id="turn-title">Ember’s turn</h1><p id="turn-description">Pick any empty tile to start.</p></div>
+        <span id="mode" class="mode">Local play</span>
+      </div>
+      <div id="board" class="board" aria-label="Six-by-six board"></div>
+      <div class="legend" aria-label="Terrain legend">
+        <span><i class="terrain terrain-0" aria-hidden="true">·</i>Sand</span>
+        <span><i class="terrain terrain-1" aria-hidden="true">∶</i>Reef</span>
+        <span><i class="terrain terrain-2" aria-hidden="true">≈</i>Deep</span>
+      </div>
+    </section>
+
+    <aside class="controls" aria-label="Game controls">
+      <section class="card piece-card" aria-labelledby="piece-title">
+        <h2 id="piece-title">Choose a piece</h2>
+        <div id="pieces" class="piece-options" role="group" aria-label="Choose a piece">
+          <button class="piece-button" data-shape="cross" aria-pressed="true">
+            <span class="piece-symbol" aria-hidden="true">+</span><strong>Cross</strong><span>Row / column</span>
+          </button>
+          <button class="piece-button" data-shape="slant" aria-pressed="false">
+            <span class="piece-symbol" aria-hidden="true">×</span><strong>Slant</strong><span>Diagonal</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card score-card" aria-labelledby="score-title">
+        <h2 id="score-title">Terrain held</h2>
+        <p>Hold two of each to win.</p>
+        <table>
+          <thead><tr><td></td><th scope="col">Sand</th><th scope="col">Reef</th><th scope="col">Deep</th></tr></thead>
+          <tbody>
+            <tr id="score-0"><th scope="row"><i class="ember" aria-hidden="true"></i>Ember</th><td>0</td><td>0</td><td>0</td></tr>
+            <tr id="score-1"><th scope="row"><i class="drift" aria-hidden="true"></i>Drift</th><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="actions" aria-label="Match actions">
+        <button id="online" class="primary">Play online</button>
+        <button id="restart" class="secondary">New local game</button>
+        <button id="join" class="primary" hidden>Join match</button>
+        <button id="invite" class="primary" hidden>Copy invite link</button>
+        <button id="rematch" class="primary" hidden>Rematch</button>
+        <button id="leave" class="secondary" hidden>Local play</button>
+      </section>
+      <div id="invite-field" class="invite-field" hidden>
+        <label for="invite-url">Invite link</label>
+        <input id="invite-url" type="url" readonly>
+      </div>
+      <p id="message" class="message" role="status" hidden></p>
+    </aside>
+  </main>
+</body>
+</html>
