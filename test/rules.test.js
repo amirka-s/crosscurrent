@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BOARD, newGame, placements, play, territory } from '../public/rules.js';
+import { BOARD, PIECES, newGame, piecesLeft, placements, play, territory } from '../public/rules.js';
 
 function fixture(cells, last = null) {
-  const game = newGame();
+  const game = newGame(0);
   for (const [cell, player, shape = 'cross'] of cells) game.cells[cell] = { player, shape };
   game.last = last;
   return game;
@@ -16,7 +16,7 @@ test('the opening is free and the terrain is balanced', () => {
 });
 
 test('the last piece chooses the opponent’s direction and the range is two tiles', () => {
-  const start = newGame();
+  const start = newGame(0);
   const crossed = play(start, 0, 14, 'cross');
   assert.deepEqual(placements(crossed), { rule: 'cross', cells: [2, 8, 12, 13, 15, 16, 20, 26] });
   assert.equal(play(crossed, 1, 21, 'slant'), null);
@@ -61,4 +61,22 @@ test('holding two tiles of each terrain does not end the game', () => {
   const next = play(state, 0, 9, 'slant');
   assert.deepEqual(territory(next, 0), [2, 2, 2]);
   assert.equal(next.result, null);
+});
+
+test('each player can spend six of a shape, then must use the other shape', () => {
+  assert.deepEqual(piecesLeft(newGame(), 0), { cross: 6, slant: 6 });
+  for (const used of PIECES) {
+    const other = PIECES.find(piece => piece !== used);
+    const state = fixture([0, 1, 2, 7, 8].map(cell => [cell, 0, used]));
+    const sixth = play(state, 0, 9, used);
+    assert.equal(sixth.result, null);
+    assert.deepEqual(piecesLeft(sixth, 0), { [used]: 0, [other]: 6 });
+    assert.deepEqual(piecesLeft(sixth, 1), { cross: 6, slant: 6 });
+
+    const reply = play(sixth, 1, placements(sixth).cells[0], other);
+    const cell = placements(reply).cells[0];
+    assert.equal(play(reply, 0, cell, used), null);
+    const next = play(reply, 0, cell, other);
+    assert.deepEqual(piecesLeft(next, 0), { [used]: 0, [other]: 5 });
+  }
 });

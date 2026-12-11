@@ -3,6 +3,7 @@ export const TERRAINS = ['sand', 'reef', 'deep'];
 export const TERRAIN_GOAL = 4;
 export const TERRAIN_SYMBOLS = ['·', '∶', '≈'];
 export const PIECES = ['cross', 'slant'];
+export const PIECES_PER_SHAPE = 6;
 export const PLAYERS = ['Ember', 'Drift'];
 
 // Both halves share the same mix under a half-turn.
@@ -15,8 +16,16 @@ export const BOARD = [
   1, 2, 0, 2, 1, 0,
 ];
 
-export function newGame(first = 0) {
+export function newGame(first = Math.random() < 0.5 ? 0 : 1) {
   return { cells: BOARD.map(() => null), turn: first, last: null, result: null };
+}
+
+export function piecesLeft(game, player) {
+  const left = { cross: PIECES_PER_SHAPE, slant: PIECES_PER_SHAPE };
+  for (const piece of game.cells) {
+    if (piece?.player === player) left[piece.shape]--;
+  }
+  return left;
 }
 
 export function territory(game, player) {
@@ -63,7 +72,7 @@ function winningLine(cells, last, player) {
 
 export function play(game, player, cell, shape) {
   if (game.result || player !== game.turn || !PIECES.includes(shape) ||
-      !placements(game).cells.includes(cell)) return null;
+      piecesLeft(game, player)[shape] <= 0 || !placements(game).cells.includes(cell)) return null;
 
   const cells = game.cells.slice();
   cells[cell] = { player, shape };
@@ -75,7 +84,7 @@ export function play(game, player, cell, shape) {
   } else if (territory(next, player)[terrain] >= TERRAIN_GOAL) {
     next.result = { winner: player, reason: 'terrain', cells: cells.flatMap((piece, i) =>
       piece?.player === player && BOARD[i] === terrain ? [i] : []) };
-  } else if (cells.every(Boolean)) {
+  } else if (cells.filter(Boolean).length === 2 * PIECES.length * PIECES_PER_SHAPE) {
     next.result = { winner: null, reason: 'draw', cells: [] };
   }
   return next;

@@ -1,4 +1,7 @@
-import { BOARD, SIZE, TERRAINS, TERRAIN_GOAL, TERRAIN_SYMBOLS, PLAYERS, newGame, placements, play, territory } from './rules.js';
+import {
+  BOARD, SIZE, TERRAINS, TERRAIN_GOAL, TERRAIN_SYMBOLS, PLAYERS, PIECES,
+  newGame, piecesLeft, placements, play, territory,
+} from './rules.js';
 import { currentLink, guestToken, inviteUrl, requestRoom, roomLink, savedToken, saveToken } from './online.js';
 
 const shapeSymbol = { cross: '+', slant: '×' };
@@ -11,7 +14,7 @@ const description = {
 const resultDescription = {
   line: 'Four pieces in a straight line.',
   terrain: 'Four tiles of the same color.',
-  draw: 'The board is full.',
+  draw: 'Both players have used all their pieces.',
 };
 const byId = id => document.getElementById(id);
 const board = byId('board');
@@ -25,7 +28,8 @@ const inviteInput = byId('invite-url');
 const buttons = Object.fromEntries(['online', 'restart', 'join', 'invite', 'rematch', 'leave'].map(id => [id, byId(id)]));
 const pieceButtons = [...document.querySelectorAll('[data-shape]')];
 const scoreRows = [byId('score-0'), byId('score-1')];
-const emptyGame = newGame();
+const supplyRows = [byId('supply-0'), byId('supply-1')];
+const emptyGame = newGame(0);
 let localGame = newGame();
 let localFirst = localGame.turn;
 let shape = 'cross';
@@ -90,6 +94,9 @@ function render() {
   const room = session?.room;
   const game = session ? (room?.game ?? emptyGame) : localGame;
   const playable = canPlay();
+  const reserves = PLAYERS.map((_, owner) => piecesLeft(game, owner));
+  const available = reserves[room?.seat ?? game.turn];
+  if (playable && available[shape] === 0) shape = PIECES.find(piece => available[piece] > 0);
   const legal = playable ? placements(game).cells : [];
   const result = game.result;
   const player = result ? result.winner : game.turn;
@@ -115,13 +122,18 @@ function render() {
   });
 
   pieceButtons.forEach(button => {
-    button.disabled = !playable;
+    button.disabled = !playable || available[button.dataset.shape] === 0;
     button.setAttribute('aria-pressed', String(button.dataset.shape === shape));
   });
   scoreRows.forEach((row, owner) => {
     territory(game, owner).forEach((count, terrain) => {
       row.cells[terrain + 1].textContent = count;
       row.cells[terrain + 1].classList.toggle('held', count >= TERRAIN_GOAL);
+    });
+  });
+  supplyRows.forEach((row, owner) => {
+    PIECES.forEach((piece, column) => {
+      row.cells[column + 1].textContent = reserves[owner][piece];
     });
   });
 

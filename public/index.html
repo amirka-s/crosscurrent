@@ -17,7 +17,7 @@
       <summary>How to play</summary>
       <div class="help-card">
         <h2>How to play</h2>
-        <p>Take turns placing one piece on an empty tile. Your piece sets the next player's choices.</p>
+        <p>Each player starts with six Cross and six Slant pieces. Take turns placing one piece on an empty tile. Your piece sets the next player's choices.</p>
         <ul>
           <li><strong>Cross (+)</strong> allows a move up to two tiles along the same row or column.</li>
           <li><strong>Slant (×)</strong> allows a move up to two tiles along either diagonal.</li>
@@ -32,7 +32,7 @@
     <section class="board-section" aria-label="Game board">
       <div class="turn-banner" aria-live="polite" aria-atomic="true">
         <span id="turn-marker" class="turn-marker" aria-hidden="true"></span>
-        <div><h1 id="turn-title">Ember’s turn</h1><p id="turn-description">Pick any empty tile to start.</p></div>
+        <div><h1 id="turn-title">Ready to play</h1><p id="turn-description">Pick any empty tile to start.</p></div>
         <span id="mode" class="mode">Local play</span>
       </div>
       <div id="board" class="board" aria-label="Six-by-six board"></div>
@@ -64,6 +64,14 @@
           <tbody>
             <tr id="score-0"><th scope="row"><i class="ember" aria-hidden="true"></i>Ember</th><td>0</td><td>0</td><td>0</td></tr>
             <tr id="score-1"><th scope="row"><i class="drift" aria-hidden="true"></i>Drift</th><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>Pieces left</caption>
+          <thead><tr><td></td><th scope="col">Cross</th><th scope="col">Slant</th></tr></thead>
+          <tbody>
+            <tr id="supply-0"><th scope="row"><i class="ember" aria-hidden="true"></i>Ember</th><td>6</td><td>6</td></tr>
+            <tr id="supply-1"><th scope="row"><i class="drift" aria-hidden="true"></i>Drift</th><td>6</td><td>6</td></tr>
           </tbody>
         </table>
       </section>

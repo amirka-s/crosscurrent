@@ -171,6 +171,7 @@ h1, h2, p { margin: 0; }
 .piece-button span:last-child { font-size: .8rem; color: var(--subtle); white-space: nowrap; }
 .piece-symbol { font: 700 1.75rem / 1 system-ui, sans-serif; }
 .score-card table { width: 100%; margin-top: 8px; border-spacing: 0 3px; font-size: .875rem; text-align: center; }
+.score-card caption { border-top: 1px solid var(--edge); padding-top: 8px; text-align: left; font-weight: 700; }
 .score-card td { font-variant-numeric: tabular-nums; }
 .score-card th, .score-card td { padding: 4px 2px; }
 .score-card thead th { color: var(--subtle); font-weight: 600; }

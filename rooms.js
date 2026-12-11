@@ -77,8 +77,9 @@ export function roomHandler() {
         }
         if (rooms.size >= roomLimit) throw new RequestError(503, 'All rooms are in use. Try again later.');
         const token = secret();
+        const game = newGame();
         const room = {
-          id: secret(), invite: secret(), seats: [token, null], game: newGame(),
+          id: secret(), invite: secret(), seats: [token, null], game, first: game.turn,
           revision: 0, round: 1, rematch: [false, false], activity: now,
         };
         rooms.set(room.id, room);
@@ -126,7 +127,7 @@ export function roomHandler() {
           room.rematch[seat] = true;
           if (room.rematch.every(Boolean)) {
             room.round++;
-            room.game = newGame((room.round - 1) % 2);
+            room.game = newGame((room.first + room.round - 1) % 2);
             room.rematch = [false, false];
           }
           touch(room);

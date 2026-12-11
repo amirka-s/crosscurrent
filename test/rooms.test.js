@@ -58,26 +58,50 @@ test('both players share a completed match and can vote concurrently for a remat
   const joined = await request(`${path}/join`, post({ invite: host.invite }, tokens[1]));
   assert.equal(joined.status, 200);
   let room = joined.data;
+  const first = room.game.turn;
+  const second = 1 - first;
   const move = (cell, shape, seat, revision = room.revision) => request(`${path}/move`, post({ cell, shape, revision }, tokens[seat]));
-  assert.equal((await move(29, 'slant', 1)).status, 409);
-  assert.equal((await move(29, 'slant', 0, host.revision)).status, 409);
+  assert.equal((await move(29, 'slant', second)).status, 409);
+  assert.equal((await move(29, 'slant', first, host.revision)).status, 409);
   const moves = [[29, 'slant'], [15, 'slant'], [25, 'slant'], [20, 'cross'], [8, 'cross'], [10, 'slant'], [3, 'cross'], [5, 'slant']];
   for (const [i, [cell, shape]] of moves.entries()) {
-    const played = await move(cell, shape, i % 2);
+    const played = await move(cell, shape, (first + i) % 2);
     assert.equal(played.status, 200);
     room = played.data;
   }
-  assert.equal(room.game.result.winner, 1);
+  assert.equal(room.game.result.winner, second);
   assert.equal(room.game.result.reason, 'line');
   assert.deepEqual((await request(path, { token: tokens[0] })).data.game, room.game);
-  assert.equal((await move(0, 'cross', 0)).status, 409);
+  assert.equal((await move(0, 'cross', first)).status, 409);
 
   const votes = await Promise.all(tokens.map(token => request(`${path}/rematch`, post({ round: room.round }, token))));
   assert.deepEqual(votes.map(vote => vote.status), [200, 200]);
   const { data: next } = await request(path, { token: tokens[0] });
   assert.equal(next.round, 2);
-  assert.equal(next.game.turn, 1);
+  assert.equal(next.game.turn, second);
   assert.equal(next.game.cells.filter(Boolean).length, 0);
   assert.deepEqual(next.rematch, [false, false]);
-  assert.equal((await move(0, 'cross', 1)).status, 409);
+  assert.equal((await move(0, 'cross', second)).status, 409);
+});
+
+test('the room rejects a seventh piece of one shape and accepts the other shape', async t => {
+  const request = await start(t);
+  const { data: host } = await request('/api/rooms', post({}));
+  const path = `/api/rooms/${host.id}`;
+  const tokens = [host.token, newToken()];
+  const joined = await request(`${path}/join`, post({ invite: host.invite }, tokens[1]));
+  assert.equal(joined.status, 200);
+  let room = joined.data;
+  const move = (cell, shape) => request(`${path}/move`, post({ cell, shape, revision: room.revision }, tokens[room.game.turn]));
+  const moves = [[2, 'cross'], [0, 'slant'], [7, 'cross'], [9, 'cross'], [8, 'cross'], [10, 'slant'],
+    [3, 'cross'], [5, 'slant'], [15, 'cross'], [14, 'cross'], [20, 'cross'], [26, 'slant']];
+  for (const [cell, shape] of moves) {
+    const played = await move(cell, shape);
+    assert.equal(played.status, 200);
+    room = played.data;
+  }
+  assert.equal((await move(21, 'cross')).status, 409);
+  const switched = await move(21, 'slant');
+  assert.equal(switched.status, 200);
+  assert.deepEqual(switched.data.game.cells[21], { player: room.game.turn, shape: 'slant' });
 });
