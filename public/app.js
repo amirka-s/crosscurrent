@@ -1,4 +1,4 @@
-import { BOARD, SIZE, TERRAINS, TERRAIN_SYMBOLS, PLAYERS, newGame, placements, play, territory } from './rules.js';
+import { BOARD, SIZE, TERRAINS, TERRAIN_GOAL, TERRAIN_SYMBOLS, PLAYERS, newGame, placements, play, territory } from './rules.js';
 import { currentLink, guestToken, inviteUrl, requestRoom, roomLink, savedToken, saveToken } from './online.js';
 
 const shapeSymbol = { cross: '+', slant: '×' };
@@ -10,7 +10,7 @@ const description = {
 };
 const resultDescription = {
   line: 'Four pieces in a straight line.',
-  terrain: 'Two tiles of every terrain.',
+  terrain: 'Four tiles of the same color.',
   draw: 'The board is full.',
 };
 const byId = id => document.getElementById(id);
@@ -121,7 +121,7 @@ function render() {
   scoreRows.forEach((row, owner) => {
     territory(game, owner).forEach((count, terrain) => {
       row.cells[terrain + 1].textContent = count;
-      row.cells[terrain + 1].classList.toggle('held', count >= 2);
+      row.cells[terrain + 1].classList.toggle('held', count >= TERRAIN_GOAL);
     });
   });
 

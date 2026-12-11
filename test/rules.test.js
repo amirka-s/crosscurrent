@@ -49,9 +49,16 @@ test('a contiguous line wins on each axis without wrapping across rows', () => {
   assert.equal(play(fixture([[4, 0], [5, 0], [6, 0]]), 0, 7, 'cross').result, null);
 });
 
-test('holding two of each terrain wins without a line', () => {
+test('holding four tiles of one terrain wins without a line', () => {
+  const state = fixture([[0, 0], [7, 0], [14, 0], [4, 0], [35, 1]]);
+  const won = play(state, 0, 3, 'slant');
+  assert.deepEqual(territory(won, 0), [4, 0, 1]);
+  assert.deepEqual(won.result, { winner: 0, reason: 'terrain', cells: [0, 3, 7, 14] });
+});
+
+test('holding two tiles of each terrain does not end the game', () => {
   const state = fixture([[0, 0], [7, 0], [1, 0], [8, 0], [2, 0], [6, 1]]);
-  const won = play(state, 0, 9, 'slant');
-  assert.deepEqual(territory(won, 0), [2, 2, 2]);
-  assert.deepEqual(won.result, { winner: 0, reason: 'terrain', cells: [0, 1, 2, 7, 8, 9] });
+  const next = play(state, 0, 9, 'slant');
+  assert.deepEqual(territory(next, 0), [2, 2, 2]);
+  assert.equal(next.result, null);
 });

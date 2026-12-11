@@ -1,5 +1,6 @@
 export const SIZE = 6;
 export const TERRAINS = ['sand', 'reef', 'deep'];
+export const TERRAIN_GOAL = 4;
 export const TERRAIN_SYMBOLS = ['·', '∶', '≈'];
 export const PIECES = ['cross', 'slant'];
 export const PLAYERS = ['Ember', 'Drift'];
@@ -68,11 +69,12 @@ export function play(game, player, cell, shape) {
   cells[cell] = { player, shape };
   const next = { cells, turn: 1 - player, last: cell, result: null };
   const line = winningLine(cells, cell, player);
+  const terrain = BOARD[cell];
   if (line.length) {
     next.result = { winner: player, reason: 'line', cells: line };
-  } else if (territory(next, player).every(count => count >= 2)) {
+  } else if (territory(next, player)[terrain] >= TERRAIN_GOAL) {
     next.result = { winner: player, reason: 'terrain', cells: cells.flatMap((piece, i) =>
-      piece?.player === player ? [i] : []) };
+      piece?.player === player && BOARD[i] === terrain ? [i] : []) };
   } else if (cells.every(Boolean)) {
     next.result = { winner: null, reason: 'draw', cells: [] };
   }

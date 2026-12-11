@@ -1,6 +1,6 @@
 # Crosscurrent
 
-A two-player board game inspired by Quatrix. Choose a **Cross** to send your opponent along rows or columns, or a **Slant** to send them diagonally. The next move can reach up to two tiles. Win with four in a line or by holding two tiles of each terrain.
+A two-player board game inspired by Quatrix. Choose a **Cross** to send your opponent along rows or columns, or a **Slant** to send them diagonally. The next move can reach up to two tiles. Win with four in a line or by holding four tiles of the same color anywhere on the board.
 
 ## Play locally
 
