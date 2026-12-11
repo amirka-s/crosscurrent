@@ -143,26 +143,33 @@ function render() {
 
 function acceptRoom(current, snapshot) {
   if (session !== current || (current.room && current.room.revision > snapshot.revision)) return;
+  if (!current.room) roomLink(`#room=${snapshot.id}`);
   if (current.room?.round !== snapshot.round) shape = 'cross';
   if (snapshot.ready && !current.room?.ready) current.notice = '';
   current.room = snapshot;
   current.reconnecting = false;
 }
 
-function failRoom(current, error) {
+function failRoom(current, error, reading = false) {
   if (session !== current) return;
-  if (error.status === 404 || (error.status === 403 && current.room)) current.closed = true;
-  current.reconnecting = Boolean(current.room && (!error.status || error.status >= 500));
+  if (reading && error.status === 403 && current.invite && !current.room) {
+    current.reconnecting = false;
+    current.notice = '';
+    return;
+  }
+  if (error.status === 404 || (error.status === 403 && (current.room || reading))) current.closed = true;
+  const transient = !error.status || error.status === 408 || error.status === 429 || error.status >= 500;
+  current.reconnecting = Boolean(!current.closed && (current.room || reading) && transient);
   current.notice = error.status ? error.message : 'Connection interrupted. Try again.';
 }
 
 function poll(current) {
   clearTimeout(current.timer);
-  if (session !== current || !current.room || current.closed) return;
+  if (session !== current || current.closed || !(current.room || current.reconnecting)) return;
   current.timer = setTimeout(async () => {
     if (session !== current) return;
     if (!current.busy) {
-      const previous = current.room.revision;
+      const previous = current.room?.revision;
       try {
         const snapshot = await requestRoom(current.id, current.token);
         if (session === current && (current.reconnecting || previous !== snapshot.revision)) {
@@ -171,8 +178,8 @@ function poll(current) {
           render();
         }
       } catch (error) {
-        if (!current.busy && previous === current.room.revision) {
-          failRoom(current, error);
+        if (!current.busy && previous === current.room?.revision) {
+          failRoom(current, error, true);
           if (session === current) render();
         }
       }
@@ -191,7 +198,6 @@ async function act(current, action, body) {
     current.id = snapshot.id;
     current.token = token ?? current.token;
     saveToken(current.id, current.token);
-    roomLink(`#room=${current.id}`);
     acceptRoom(current, snapshot);
     poll(current);
   } catch (error) {
@@ -199,8 +205,9 @@ async function act(current, action, body) {
     if (!current.id) {
       session = null;
       localMessage = 'Room creation failed. Try again.';
-    } else if (!(error.status === 403 && current.invite && !action)) {
-      failRoom(current, error);
+    } else {
+      failRoom(current, error, !action);
+      if (!action) poll(current);
     }
   } finally {
     current.busy = false;
